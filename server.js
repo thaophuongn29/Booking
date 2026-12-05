@@ -206,28 +206,30 @@ async function handleApi(req, res, url) {
     try { body = await readBody(req); } catch { return json(res, 400, { message: "入力データを読み取れません。" }); }
     const { fullName, email, phone, company, date, time } = body;
     const errors = {};
-    if (!String(fullName || "").trim()) errors.fullName = "Họ tên là bắt buộc.";
-    if (!validEmail(String(email || "").trim())) errors.email = "Email không đúng định dạng.";
-    if (!validJapanesePhone(phone)) errors.phone = "Số điện thoại Nhật không hợp lệ.";
-    if (!String(company || "").trim()) errors.company = "Tên công ty là bắt buộc.";
-    if (!date || !time) errors.datetime = "Vui lòng chọn ngày giờ.";
+    if (!String(fullName || "").trim()) errors.fullName = "氏名は必須です。";
+    // if (!validEmail(String(email || "").trim())) errors.email = "メールアドレスの形式が正しくありません。";
+    // if (!validJapanesePhone(phone)) errors.phone = "日本の電話番号が正しくありません。";
+    if (!String(company || "").trim()) errors.company = "会社名は必須です。";
+    if (!date || !time) errors.datetime = "日時を選択してください。";
     if (date && (
       !dateIsBusinessDay(date) ||
       !getTimes().includes(time) ||
       !isWithinBookingRange(date, time)
     )) {
-      errors.datetime = "Ngày giờ đã chọn không hợp lệ hoặc đã qua thời gian đặt lịch.";
+      errors.datetime = "選択された日時が無効であるか、予約受付期間を過ぎています。";
     }
-    if (Object.keys(errors).length) return json(res, 400, { message: "Vui lòng kiểm tra thông tin.", errors });
+    if (Object.keys(errors).length) return json(res, 400, { message: "入力内容を確認してください。", errors });
 
     const db = readDb();
-    if (findSchedule(db, date, time)) return json(res, 409, { message: "Slot này vừa được người khác đặt hoặc Admin khóa. Vui lòng chọn thời gian khác." });
+    if (findSchedule(db, date, time)) return json(res, 409, { message: "この枠は他のお客様によって予約されたか、管理者によってロックされました。別の日時を選択してください。" });
 
     const customerId = makeId();
     const bookingId = makeId();
     const customer = {
-      customerId, fullName: String(fullName).trim(), email: String(email).trim(),
-      phone: String(phone).trim(), company: String(company).trim(),
+      // customerId, fullName: String(fullName).trim(), email: String(email).trim(),
+      // phone: String(phone).trim(), company: String(company).trim(),
+      // createdAt: new Date().toISOString()
+      customerId, fullName: String(fullName).trim(), company: String(company).trim(),
       createdAt: new Date().toISOString()
     };
     const booking = { bookingId, customerId, date, time, status: "ACTIVE", createdAt: new Date().toISOString() };
@@ -235,14 +237,14 @@ async function handleApi(req, res, url) {
     db.bookings.push(booking);
     db.schedules.push({ scheduleId: makeId(), date, time, source: "USER", bookingId, createdAt: new Date().toISOString() });
     writeDb(db);
-    return json(res, 201, { message: "Đặt lịch thành công!", booking: { date, time, fullName: customer.fullName } });
+    return json(res, 201, { message: "予約が完了しました！", booking: { date, time, fullName: customer.fullName } });
   }
 
   if (req.method === "POST" && url.pathname === "/api/admin/login") {
     let body;
     try { body = await readBody(req); } catch { return json(res, 400, { message: "入力データが正しくありません。" }); }
     if (body.username !== ADMIN_USER || body.password !== ADMIN_PASSWORD) {
-      return json(res, 401, { message: "Tên đăng nhập hoặc mật khẩu không đúng." });
+      return json(res, 401, { message: "ユーザー名またはパスワードが正しくありません。" });
     }
     const token = crypto.randomBytes(24).toString("hex");
     sessions.add(token);
@@ -251,14 +253,14 @@ async function handleApi(req, res, url) {
       "Set-Cookie": `admin_session=${token}; HttpOnly; SameSite=Strict; Path=/`,
       "Cache-Control": "no-store"
     });
-    return res.end(JSON.stringify({ message: "Đăng nhập thành công." }));
+    return res.end(JSON.stringify({ message: "ログインしました。" }));
   }
 
   if (req.method === "POST" && url.pathname === "/api/admin/logout") {
     const token = parseCookies(req).admin_session;
     if (token) sessions.delete(token);
     res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Set-Cookie": "admin_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0" });
-    return res.end(JSON.stringify({ message: "Đã đăng xuất." }));
+    return res.end(JSON.stringify({ message: "ログアウトしました。" }));
   }
 
   if (req.method === "GET" && url.pathname === "/api/admin/me") {
@@ -278,16 +280,16 @@ async function handleApi(req, res, url) {
       !["block", "unblock"].includes(action)
     ) {
       return json(res, 400, {
-        message: "Ngày giờ không hợp lệ, đã qua hoặc nằm ngoài thời hạn cho phép."
+        message: "日時が無効であるか、過去の日時、または指定可能期間外です。"
       });
     }
     const db = readDb();
     const existing = findSchedule(db, date, time);
     if (action === "block") {
-      if (existing) return json(res, 409, { message: "Slot hiện đã là X." });
+      if (existing) return json(res, 409, { message: "この枠はすでに X（予約不可）になっています。" });
       db.schedules.push({ scheduleId: makeId(), date, time, source: "ADMIN", bookingId: null, createdAt: new Date().toISOString() });
     } else {
-      if (!existing) return json(res, 409, { message: "Slot hiện đã là O." });
+      if (!existing) return json(res, 409, { message: "この枠はすでに O（予約可能）になっています。" });
       if (existing.source === "USER" && existing.bookingId) {
         const booking = db.bookings.find(b => b.bookingId === existing.bookingId);
         if (booking) booking.status = "CANCELLED";
@@ -295,7 +297,7 @@ async function handleApi(req, res, url) {
       db.schedules = db.schedules.filter(s => s.scheduleId !== existing.scheduleId);
     }
     writeDb(db);
-    return json(res, 200, { message: action === "block" ? "Đã khóa slot." : "Đã mở khóa slot. Nếu slot đã có khách đặt, booking được đánh dấu CANCELLED." });
+    return json(res, 200, { message: action === "block" ? "枠をロックしました。" : "枠のロックを解除しました。予約が入っていた場合は CANCELLED に更新されます。" });
   }
 
   if (req.method === "GET" && url.pathname === "/api/admin/bookings") {
@@ -317,7 +319,7 @@ async function handleApi(req, res, url) {
     const schedules = db.schedules
       .filter(s => s.source === "ADMIN")
       .sort((a, b) => {
-        return (a.date + a.time).localeCompare(b.date + b.time);
+        return (a.date + a.time).localeCompare(b.date + a.time);
       });
 
     return json(res, 200, { schedules });
@@ -341,7 +343,7 @@ async function handleApi(req, res, url) {
 
     if (!scheduleId) {
       return json(res, 400, {
-        message: "Schedule ID không hợp lệ."
+        message: "スケジュールIDが正しくありません。"
       });
     }
 
@@ -353,7 +355,7 @@ async function handleApi(req, res, url) {
 
     if (!schedule) {
       return json(res, 404, {
-        message: "Không tìm thấy lịch Admin đã khóa."
+        message: "ロックされた管理者スケジュールが見つかりません。"
       });
     }
 
@@ -364,7 +366,7 @@ async function handleApi(req, res, url) {
     writeDb(db);
 
     return json(res, 200, {
-      message: "Đã xóa lịch Admin khóa. Slot đã được mở lại."
+      message: "管理者ロックを削除しました。枠が再び開放されました。"
     });
   }
 
@@ -382,7 +384,7 @@ async function handleApi(req, res, url) {
     const { bookingId } = body;
 
     if (!bookingId) {
-      return json(res, 400, { message: "Booking ID không hợp lệ." });
+      return json(res, 400, { message: "予約IDが正しくありません。" });
     }
 
     const db = readDb();
@@ -392,7 +394,7 @@ async function handleApi(req, res, url) {
     );
 
     if (!booking) {
-      return json(res, 404, { message: "Không tìm thấy lịch đặt." });
+      return json(res, 404, { message: "予約が見つかりません。" });
     }
 
     // Xóa booking.
@@ -419,7 +421,7 @@ async function handleApi(req, res, url) {
     writeDb(db);
 
     return json(res, 200, {
-      message: "Đã xóa lịch đặt thành công."
+      message: "予約を削除しました。"
     });
   }
 
@@ -432,7 +434,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
   if (url.pathname.startsWith("/api/")) {
     try { await handleApi(req, res, url); }
-    catch (error) { console.error(error); json(res, 500, { message: "Lỗi máy chủ local." }); }
+    catch (error) { console.error(error); json(res, 500, { message: "ローカルサーバーエラーが発生しました。" }); }
     return;
   }
 
@@ -442,7 +444,7 @@ const server = http.createServer(async (req, res) => {
   const filePath = path.normalize(path.join(PUBLIC_DIR, pathname));
   if (!filePath.startsWith(PUBLIC_DIR)) return json(res, 403, { message: "Forbidden" });
   fs.readFile(filePath, (error, data) => {
-    if (error) return json(res, 404, { message: "Không tìm thấy trang." });
+    if (error) return json(res, 404, { message: "ページが見つかりません。" });
     res.writeHead(200, { "Content-Type": MIME[path.extname(filePath)] || "application/octet-stream" });
     res.end(data);
   });

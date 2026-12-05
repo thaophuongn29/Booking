@@ -774,6 +774,7 @@ td:last-child {
 
 /* Mobile */
 @media (max-width: 650px) {
+
   .admin-data-table th,
   .admin-data-table td {
     padding: 8px 4px;
@@ -905,8 +906,23 @@ td:last-child {
     opacity: 0;
     transform: translateY(10px) scale(0.96);
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
   }
+}
+
+.week-availability-message {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #fff3e8;
+  color: #a45b24;
+  font-size: 14px;
+  text-align: center;
+}
+
+.week-availability-message[hidden] {
+  display: none;
 }

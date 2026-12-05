@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="vi">
+<html lang="ja">
 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Admin - Quản lý lịch</title>
+  <title>Admin - スケジュール管理</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 
@@ -14,35 +14,36 @@
       <div class="admin-topline">
         <div>
           <!-- <div class="eyebrow">ADMIN PANEL</div> -->
-          <a class="text-link" href="/">← Trang đặt lịch</a>
-          <h1>Quản lý lịch hẹn</h1>
+          <a class="text-link" href="/">← 予約ページへ</a>
+          <h1>予約スケジュール管理</h1>
         </div>
         <!-- <a class="text-link" href="/">← Trang đặt lịch</a> -->
-        <button class="secondary-button" id="logoutButton" type="button">Đăng xuất</button>
+        <button class="secondary-button" id="logoutButton" type="button">ログアウト</button>
       </div>
 
       <section id="loginPanel" class="login-panel">
-        <h2>Đăng nhập Admin</h2>
+        <h2>管理者ログイン</h2>
         <form id="loginForm">
-          <label>Tên đăng nhập<input id="username" value="admin" autocomplete="username"></label>
-          <label>Mật khẩu<input id="password" type="password" value="1234" autocomplete="current-password"></label>
-          <button class="primary-button" type="submit">Đăng nhập</button>
+          <label>ユーザー名<input id="username" value="" autocomplete="username"></label>
+          <label>パスワード<input id="password" type="password" value="" autocomplete="current-password"></label>
+          <button class="primary-button" type="submit">ログイン</button>
           <p class="form-message" id="loginMessage"></p>
         </form>
       </section>
 
       <section id="adminPanel" hidden>
         <div class="admin-toolbar">
-          <p>Chọn slot để khóa hoặc mở khóa. <b>O</b> = trống, <b>X</b> = không thể đặt.</p>
+          <p>枠を選択してロックまたはロック解除します。<b>O</b> = 空き、<b>X</b> = 予約不可。</p>
           <!-- <button class="secondary-button" id="logoutButton" type="button">Đăng xuất</button> -->
         </div>
         <div class="calendar-navigation">
-          <button type="button" class="secondary-button" id="prevWeek">← Tuần trước</button>
+          <button type="button" class="secondary-button" id="prevWeek">← 前の週</button>
           <strong id="weekLabel"></strong>
-          <button type="button" class="secondary-button" id="nextWeek">Tuần sau →</button>
+          <button type="button" class="secondary-button" id="nextWeek">次の週 →</button>
         </div>
-        <div class="calendar-legend"><span><b class="legend-dot available"></b> O Có thể đặt</span><span><b
-              class="legend-dot unavailable"></b> X Đã đặt / Admin khóa</span></div>
+        <p id="weekAvailabilityMessage" class="week-availability-message" hidden></p>
+        <div class="calendar-legend"><span><b class="legend-dot available"></b> O 予約可能</span><span><b
+              class="legend-dot unavailable"></b> X 予約済み / 管理者ロック</span></div>
         <div class="calendar-scroll">
           <div id="calendarGrid" class="calendar-grid admin-calendar"></div>
         </div>
@@ -110,9 +111,9 @@
         </div> -->
 
         <div class="booking-history">
-          <h2>Lịch sử đặt chỗ</h2>
+          <h2>予約履歴</h2>
           <p class="history-note">
-            Nhấn vào một dòng để xem thông tin chi tiết của khách hàng.
+            行をクリックするとお客様の詳細情報を表示します。
           </p>
 
           <div class="table-scroll">
@@ -126,16 +127,16 @@
               </colgroup>
               <thead>
                 <tr>
-                  <th>STT</th>
-                  <th>Trạng thái</th>
-                  <th>Ngày giờ</th>
-                  <th>Họ tên</th>
-                  <th>Xoá</th>
+                  <th>No.</th>
+                  <th>ステータス</th>
+                  <th>日時</th>
+                  <th>氏名</th>
+                  <th>削除</th>
                 </tr>
               </thead>
               <tbody id="bookingRows">
                 <tr>
-                  <td colspan="5">Chưa có dữ liệu.</td>
+                  <td colspan="5">データがありません。</td>
                 </tr>
               </tbody>
             </table>
@@ -156,10 +157,10 @@
 
         <div class="booking-history admin-schedule-history">
           <section id="adminPanel" hidden></section>
-          <h2>Admin set lịch</h2>
+          <h2>管理者スケジュール設定</h2>
           <p class="history-note">
-            Danh sách các khung giờ do Admin chủ động khóa.
-            Xóa một dòng sẽ mở lại slot tương ứng để khách có thể đặt lịch.
+            管理者が手動でロックした時間帯の一覧です。
+            行を削除すると該当の枠が再び開放され、予約可能になります。
           </p>
 
           <div class="table-scroll">
@@ -173,16 +174,16 @@
               </colgroup>
               <thead>
                 <tr>
-                  <th>STT</th>
-                  <th>Ngày</th>
-                  <th>Giờ</th>
-                  <th>Nguồn</th>
-                  <th>Xoá</th>
+                  <th>No.</th>
+                  <th>日付</th>
+                  <th>時間</th>
+                  <th>登録元</th>
+                  <th>削除</th>
                 </tr>
               </thead>
               <tbody id="adminScheduleRows">
                 <tr>
-                  <td colspan="5">Chưa có dữ liệu.</td>
+                  <td colspan="5">データがありません。</td>
                 </tr>
               </tbody>
             </table>
@@ -204,19 +205,19 @@
         <div id="bookingDetailModal" class="detail-modal-backdrop" hidden>
           <div class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="bookingDetailTitle">
             <div class="detail-modal-header">
-              <h2 id="bookingDetailTitle">Chi tiết lịch đặt chỗ</h2>
-              <button type="button" id="closeBookingDetail" class="icon-button" aria-label="Đóng">
+              <h2 id="bookingDetailTitle">予約詳細</h2>
+              <button type="button" id="closeBookingDetail" class="icon-button" aria-label="閉じる">
                 ×
               </button>
             </div>
 
             <div class="detail-modal-body">
               <div class="detail-item">
-                <span>Họ và tên</span>
+                <span>氏名</span>
                 <strong id="detailFullName">-</strong>
               </div>
 
-              <div class="detail-item">
+              <!-- <div class="detail-item">
                 <span>Số điện thoại</span>
                 <strong id="detailPhone">-</strong>
               </div>
@@ -224,20 +225,20 @@
               <div class="detail-item">
                 <span>Email</span>
                 <strong id="detailEmail">-</strong>
-              </div>
+              </div> -->
 
               <div class="detail-item">
-                <span>Tên công ty</span>
+                <span>会社名</span>
                 <strong id="detailCompany">-</strong>
               </div>
 
               <div class="detail-item">
-                <span>Ngày giờ đặt lịch</span>
+                <span>予約日時</span>
                 <strong id="detailDateTime">-</strong>
               </div>
 
               <div class="detail-item">
-                <span>Trạng thái</span>
+                <span>ステータス</span>
                 <strong id="detailStatus">-</strong>
               </div>
             </div>

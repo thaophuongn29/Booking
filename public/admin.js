@@ -11,7 +11,8 @@ const state = {
   pageSize: 10,
 
   allAdminSchedules: [],
-  schedulePage: 1
+  schedulePage: 1,
+  autoMovedToNextWeek: false
 };
 
 function localDateString(date) {
@@ -23,12 +24,12 @@ function mondayOf(date) {
   return d;
 }
 function formatDate(dateStr, options = { weekday: "short", day: "2-digit", month: "2-digit" }) {
-  return new Date(dateStr + "T12:00:00").toLocaleDateString("vi-VN", options);
+  return new Date(dateStr + "T12:00:00").toLocaleDateString("ja-JP", options);
 }
 async function api(url, options = {}) {
   const response = await fetch(url, { headers: { "Content-Type": "application/json" }, ...options });
   const data = await response.json();
-  if (!response.ok) throw Object.assign(new Error(data.message || "Có lỗi xảy ra."), { status: response.status });
+  if (!response.ok) throw Object.assign(new Error(data.message || "エラーが発生しました。"), { status: response.status });
   return data;
 }
 function message(text, error = false) {
@@ -66,22 +67,78 @@ $("logoutButton").addEventListener("click", async () => {
   $("adminPanel").hidden = true;
 });
 
+
+
 async function loadWeek() {
   const config = await api("/api/config");
 
   state.currentWeekStart = config.currentWeekStart;
   state.maxWeekStart = config.maxWeekStart;
 
-  const data = await api(
+  let data = await api(
     `/api/week?start=${localDateString(state.weekStart)}`
   );
 
   state.days = data.days;
   state.times = data.times;
 
+  // Kiểm tra tuần đang xem còn slot có thể thao tác không
+  const hasChangeableSlot = () => {
+    return state.days.some(day =>
+      day.businessDay &&
+      day.slots.some(slot => slot.withinRange)
+    );
+  };
+
+  const isWeekUnavailable = !hasChangeableSlot();
+
+  const message = $("weekAvailabilityMessage");
+
+  if (message) {
+    message.hidden = !isWeekUnavailable;
+    message.textContent = isWeekUnavailable
+      ? "今週の選択可能な時間は終了しました。"
+      : "";
+  }
+
+  // Tự động chuyển tuần khi mới mở trang
+  if (
+    !state.autoMovedToNextWeek &&
+    localDateString(state.weekStart) === state.currentWeekStart &&
+    isWeekUnavailable
+  ) {
+    const nextWeek = new Date(state.weekStart);
+    nextWeek.setDate(nextWeek.getDate() + 7);
+
+    const nextWeekString = localDateString(nextWeek);
+
+    if (nextWeekString <= state.maxWeekStart) {
+      state.autoMovedToNextWeek = true;
+      state.weekStart = nextWeek;
+
+      data = await api(
+        `/api/week?start=${localDateString(state.weekStart)}`
+      );
+
+      state.days = data.days;
+      state.times = data.times;
+
+      const nextWeekHasSlot = state.days.some(day =>
+        day.businessDay &&
+        day.slots.some(slot => slot.withinRange)
+      );
+
+      message.hidden = nextWeekHasSlot;
+      message.textContent = nextWeekHasSlot
+        ? ""
+        : "今週の選択可能な時間は終了しました。";
+    }
+  }
+
   renderCalendar();
   updateWeekNavigation();
 }
+
 
 function updateWeekNavigation() {
   $("prevWeek").disabled =
@@ -93,15 +150,15 @@ function updateWeekNavigation() {
 function renderCalendar() {
   const grid = $("calendarGrid");
   grid.innerHTML = "";
-  $("weekLabel").textContent = `${formatDate(state.days[0].date, { day: "2-digit", month: "2-digit", year: "numeric" })} – ${formatDate(state.days[6].date, { day: "2-digit", month: "2-digit", year: "numeric" })}`;
+  $("weekLabel").textContent = `${formatDate(state.days[0].date, { year: "numeric", month: "long", day: "numeric" })} ～ ${formatDate(state.days[6].date, { year: "numeric", month: "long", day: "numeric" })}`;
   const blank = document.createElement("div");
   blank.className = "calendar-cell calendar-head";
-  blank.textContent = "Giờ";
+  blank.textContent = "時間";
   grid.appendChild(blank);
   state.days.forEach(day => {
     const head = document.createElement("div");
     head.className = "calendar-cell calendar-head" + (!day.businessDay ? " disabled-day" : "");
-    head.innerHTML = `${formatDate(day.date, { weekday: "short" })}<small>${formatDate(day.date, { day: "2-digit", month: "2-digit" })}</small>`;
+    head.innerHTML = `${formatDate(day.date, { month: "numeric", day: "numeric" })}<small>${formatDate(day.date, { weekday: "short" })}</small>`;
     grid.appendChild(head);
   });
   state.times.forEach(time => {
@@ -122,10 +179,10 @@ function renderCalendar() {
       button.disabled = !canChange;
 
       button.title = !canChange
-        ? "Không thể thay đổi slot đã qua hoặc ngoài thời hạn cho phép"
+        ? "過去の枠または予約可能期間外の枠は変更できません"
         : slot?.available
-          ? "Nhấn để khóa slot"
-          : "Nhấn để mở khóa slot";
+          ? "クリックして枠をロック"
+          : "クリックして枠のロックを解除";
 
       button.addEventListener("click", () => {
         if (!canChange) return;
@@ -139,8 +196,8 @@ function renderCalendar() {
 async function toggleSlot(date, time, currentlyAvailable) {
   const action = currentlyAvailable ? "block" : "unblock";
   const promptText = currentlyAvailable
-    ? `Bạn có chắc muốn khóa slot ${date} ${time}?`
-    : `Bạn có chắc muốn mở khóa slot ${date} ${time}?\n\nNếu slot này đã có khách đặt, booking của khách sẽ chuyển thành CANCELLED. Thông tin khách vẫn được giữ lại.`;
+    ? `${date} ${time} の枠をロックしますか？`
+    : `${date} ${time} の枠のロックを解除しますか？\n\nこの枠に予約が入っている場合、予約ステータスは CANCELLED に変更されます。お客様情報は保持されます。`;
   if (!confirm(promptText)) return;
   try {
     const result = await api("/api/admin/toggle-slot", { method: "POST", body: JSON.stringify({ date, time, action }) });
@@ -406,7 +463,7 @@ function renderBookings() {
 
   if (bookings.length === 0) {
     tbody.innerHTML =
-      '<tr><td colspan="5">Chưa có dữ liệu.</td></tr>';
+      '<tr><td colspan="5">データがありません。</td></tr>';
   }
 
   bookings.forEach((booking, index) => {
@@ -415,7 +472,7 @@ function renderBookings() {
     tr.className = "booking-row";
     tr.tabIndex = 0;
     tr.setAttribute("role", "button");
-    tr.title = "Nhấn để xem chi tiết lịch đặt chỗ";
+    tr.title = "クリックして予約詳細を表示";
 
     // Số thứ tự
     const number = document.createElement("td");
@@ -424,7 +481,7 @@ function renderBookings() {
     // Trạng thái
     const status = document.createElement("td");
     status.textContent =
-      booking.status === "ACTIVE" ? "Đã đặt" : "Đã hủy";
+      booking.status === "ACTIVE" ? "予約済み" : "キャンセル済み";
 
     status.className =
       booking.status === "ACTIVE"
@@ -445,8 +502,8 @@ function renderBookings() {
 
     deleteButton.type = "button";
     deleteButton.className = "delete-booking-button";
-    deleteButton.setAttribute("aria-label", "Xóa lịch đặt");
-    deleteButton.title = "Xóa lịch đặt";
+    deleteButton.setAttribute("aria-label", "予約を削除");
+    deleteButton.title = "予約を削除";
 
     deleteButton.innerHTML = `
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -493,7 +550,7 @@ function renderBookings() {
   const to = endIndex;
 
   $("bookingPageInfo").textContent =
-    `${from}~${to} of page / total ${total}`;
+    `${from}～${to}件 / 全${total}件`;
 
   $("bookingPrevPage").disabled =
     state.bookingPage <= 1;
@@ -522,10 +579,10 @@ $("bookingNextPage").addEventListener("click", () => {
 
 async function deleteBooking(booking) {
   const confirmed = confirm(
-    `Bạn có chắc muốn xóa lịch đặt này không?\n\n` +
-    `Khách hàng: ${booking.fullName}\n` +
-    `Ngày giờ: ${booking.date} ${booking.time}\n\n` +
-    `Dữ liệu booking, customer và schedule liên quan sẽ bị xóa khỏi db.json.`
+    `この予約を削除してもよろしいですか？\n\n` +
+    `お客様氏名：${booking.fullName}\n` +
+    `予約日時：${booking.date} ${booking.time}\n\n` +
+    `関連する予約・お客様・スケジュールデータが削除されます。`
   );
 
   if (!confirmed) return;
@@ -559,11 +616,11 @@ function showBookingDetail(booking) {
   $("detailFullName").textContent =
     booking.fullName || "-";
 
-  $("detailPhone").textContent =
-    booking.phone || "-";
+  // $("detailPhone").textContent =
+  //   booking.phone || "-";
 
-  $("detailEmail").textContent =
-    booking.email || "-";
+  // $("detailEmail").textContent =
+  //   booking.email || "-";
 
   $("detailCompany").textContent =
     booking.company || "-";
@@ -572,7 +629,7 @@ function showBookingDetail(booking) {
     `${booking.date} ${booking.time}`;
 
   $("detailStatus").textContent =
-    booking.status === "ACTIVE" ? "Đã đặt" : "Đã hủy";
+    booking.status === "ACTIVE" ? "予約済み" : "キャンセル済み";
 
   $("bookingDetailModal").hidden = false;
 }
@@ -634,7 +691,7 @@ function renderAdminSchedules() {
 
   if (schedules.length === 0) {
     tbody.innerHTML =
-      '<tr><td colspan="5">Chưa có lịch do Admin khóa.</td></tr>';
+      '<tr><td colspan="5">管理者がロックしたスケジュールはありません。</td></tr>';
   }
 
   schedules.forEach((schedule, index) => {
@@ -657,8 +714,8 @@ function renderAdminSchedules() {
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
     deleteButton.className = "delete-booking-button";
-    deleteButton.setAttribute("aria-label", "Xóa lịch đặt");
-    deleteButton.title = "Xóa lịch đặt";
+    deleteButton.setAttribute("aria-label", "スケジュールを削除");
+    deleteButton.title = "スケジュールを削除";
 
     deleteButton.innerHTML = `
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -694,7 +751,7 @@ function renderAdminSchedules() {
   const to = endIndex;
 
   $("schedulePageInfo").textContent =
-    `${from}~${to} of page / total ${total}`;
+    `${from}～${to}件 / 全${total}件`;
 
   $("schedulePrevPage").disabled =
     state.schedulePage <= 1;
@@ -723,10 +780,10 @@ $("scheduleNextPage").addEventListener("click", () => {
 
 async function deleteAdminSchedule(schedule) {
   const confirmed = confirm(
-    `Bạn có chắc muốn xóa lịch Admin đã khóa này không?\n\n` +
-    `Ngày: ${schedule.date}\n` +
-    `Giờ: ${schedule.time}\n\n` +
-    `Sau khi xóa, slot này sẽ trở lại trạng thái O và khách có thể đặt lịch.`
+    `この管理者ロックを削除してもよろしいですか？\n\n` +
+    `日付：${schedule.date}\n` +
+    `時間：${schedule.time}\n\n` +
+    `削除後、この枠は O（予約可能）に戻り、お客様が予約できるようになります。`
   );
 
   if (!confirmed) return;
@@ -742,8 +799,8 @@ async function deleteAdminSchedule(schedule) {
     //message(result.message);
 
     showSuccessPopup(
-      `Đã mở khóa khung giờ ${schedule.date} lúc ${schedule.time}. Khách hàng hiện có thể đặt lịch.`,
-      "Xóa lịch Admin thành công!"
+      `${schedule.date} ${schedule.time} の枠のロックを解除しました。予約可能になっています。`,
+      "管理者スケジュールの削除完了！"
     );
 
     await loadAdminSchedules();
@@ -756,10 +813,10 @@ async function deleteAdminSchedule(schedule) {
 
 async function deleteBooking(booking) {
   const confirmed = confirm(
-    `Bạn có chắc muốn xóa lịch đặt này không?\n\n` +
-    `Khách hàng: ${booking.fullName}\n` +
-    `Ngày giờ: ${booking.date} ${booking.time}\n\n` +
-    `Dữ liệu booking, customer và schedule liên quan sẽ bị xóa khỏi db.json.`
+    `この予約を削除してもよろしいですか？\n\n` +
+    `お客様氏名：${booking.fullName}\n` +
+    `予約日時：${booking.date} ${booking.time}\n\n` +
+    `関連する予約・お客様・スケジュールデータがから削除されます。`
   );
 
   if (!confirmed) return;
@@ -775,8 +832,8 @@ async function deleteBooking(booking) {
     //message(result.message);
 
     showSuccessPopup(
-      `Lịch đặt của khách hàng ${booking.fullName} đã được xóa thành công.`,
-      "Xóa lịch đặt thành công!"
+      `${booking.fullName} 様の予約を削除しました。`,
+      "予約の削除完了！"
     );
 
     await loadBookings();
@@ -787,7 +844,7 @@ async function deleteBooking(booking) {
   }
 }
 
-function showSuccessPopup(message, title = "Thành công!") {
+function showSuccessPopup(message, title = "完了しました！") {
   const oldPopup = document.querySelector(".success-popup-overlay");
 
   if (oldPopup) {
@@ -802,7 +859,7 @@ function showSuccessPopup(message, title = "Thành công!") {
       <div class="success-popup-icon">✓</div>
       <h3>${title}</h3>
       <p></p>
-      <button type="button">Đóng</button>
+      <button type="button">閉じる</button>
     </div>
   `;
 
@@ -830,7 +887,7 @@ function updateLoadMoreButton() {
     button = document.createElement("button");
     button.id = "loadMoreBookings";
     button.type = "button";
-    button.textContent = "Xem thêm";
+    button.textContent = "もっと見る";
     button.className = "load-more-button";
 
     $("bookingRows").closest("table").after(button);
