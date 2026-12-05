@@ -928,9 +928,10 @@ td:last-child {
   display: none;
 }
 
-
+@media (max-width: 768px) {
   input,
-  textarea,
-  select {
-    font-size: 16px;
+  select,
+  textarea {
+    font-size: 16px !important;
   }
+}
