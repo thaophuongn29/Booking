@@ -293,6 +293,8 @@ input::placeholder {
   overflow: auto;
   border: 1px solid var(--line);
   border-radius: 12px;
+  overscroll-behavior-x: none;
+  overscroll-behavior-y: none;
 }
 
 .calendar-grid {
@@ -332,6 +334,15 @@ input::placeholder {
   color: #8a7c83;
   font-size: 11px;
   font-weight: 600;
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+
+.calendar-head.time-cell {
+  top: 0;
+  left: 0;
+  z-index: 2;
 }
 
 .slot-button {
@@ -435,7 +446,7 @@ input::placeholder {
   margin-bottom: 5px;
 }
 
-.history-note {
+.history-note, .table-notice {
   color: var(--muted);
   font-size: 12px;
 }
@@ -444,6 +455,8 @@ input::placeholder {
   overflow-x: auto;
   border: 1px solid var(--line);
   border-radius: 12px;
+  overscroll-behavior-x: none;
+  overscroll-behavior-y: none;
 }
 
 table {

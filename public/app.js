@@ -180,7 +180,7 @@ function renderCalendar() {
   const last = state.days[6]?.date;
   $("weekLabel").textContent = `${formatDate(first, { year: "numeric", month: "long", day: "numeric" })} ～ ${formatDate(last, { year: "numeric", month: "long", day: "numeric" })}`;
   const blank = document.createElement("div");
-  blank.className = "calendar-cell calendar-head";
+  blank.className = "calendar-cell calendar-head time-cell";
   blank.textContent = "時間";
   grid.appendChild(blank);
   state.days.forEach(day => {

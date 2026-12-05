@@ -28,6 +28,94 @@ function readDb() {
 function writeDb(db) {
   fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
 }
+
+
+function cleanupOldBookingData() {
+  const db = readDb();
+
+  // Tính ngày cách hiện tại 1 tháng theo lịch.
+  const now = new Date();
+  const day = now.getDate();
+
+  const cutoff = new Date(now);
+  cutoff.setDate(1);
+  cutoff.setMonth(cutoff.getMonth() - 1);
+
+  const lastDayOfPreviousMonth = new Date(
+    cutoff.getFullYear(),
+    cutoff.getMonth() + 1,
+    0
+  ).getDate();
+
+  cutoff.setDate(Math.min(day, lastDayOfPreviousMonth));
+
+  const cutoffDate = [
+    cutoff.getFullYear(),
+    String(cutoff.getMonth() + 1).padStart(2, "0"),
+    String(cutoff.getDate()).padStart(2, "0")
+  ].join("-");
+
+  // Tìm các booking có ngày đặt lịch cũ hơn 1 tháng.
+  const oldBookings = db.bookings.filter(
+    booking => booking.date < cutoffDate
+  );
+
+  const oldBookingIds = new Set(
+    oldBookings.map(booking => booking.bookingId)
+  );
+
+  // Xóa booking cũ.
+  db.bookings = db.bookings.filter(
+    booking => booking.date >= cutoffDate
+  );
+
+  // Xóa schedule cũ và schedule liên quan đến booking đã xóa.
+  db.schedules = db.schedules.filter(schedule => {
+    if (schedule.date < cutoffDate) {
+      return false;
+    }
+
+    if (
+      schedule.source === "USER" &&
+      oldBookingIds.has(schedule.bookingId)
+    ) {
+      return false;
+    }
+
+    return true;
+  });
+
+  // Chỉ giữ customer còn liên kết với booking.
+  const remainingCustomerIds = new Set(
+    db.bookings.map(booking => booking.customerId)
+  );
+
+  db.customers = db.customers.filter(
+    customer => remainingCustomerIds.has(customer.customerId)
+  );
+
+  // Lưu dữ liệu sau khi xóa.
+  writeDb(db);
+
+  if (oldBookings.length > 0) {
+    console.log(
+      `[AUTO CLEANUP] Đã xóa ${oldBookings.length} booking cũ.`
+    );
+  }
+}
+
+// Xóa dữ liệu cũ khi server khởi động.
+cleanupOldBookingData();
+
+// Tự động kiểm tra và xóa dữ liệu mỗi 24 giờ.
+setInterval(() => {
+  try {
+    cleanupOldBookingData();
+  } catch (error) {
+    console.error("[AUTO CLEANUP ERROR]", error);
+  }
+}, 24 * 60 * 60 * 1000);
+
 function json(res, status, data) {
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",

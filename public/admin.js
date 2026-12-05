@@ -152,7 +152,7 @@ function renderCalendar() {
   grid.innerHTML = "";
   $("weekLabel").textContent = `${formatDate(state.days[0].date, { year: "numeric", month: "long", day: "numeric" })} ～ ${formatDate(state.days[6].date, { year: "numeric", month: "long", day: "numeric" })}`;
   const blank = document.createElement("div");
-  blank.className = "calendar-cell calendar-head";
+  blank.className = "calendar-cell calendar-head time-cell";
   blank.textContent = "時間";
   grid.appendChild(blank);
   state.days.forEach(day => {

@@ -34,7 +34,7 @@
       <section id="adminPanel" hidden>
         <div class="admin-toolbar">
           <p>枠を選択してロックまたはロック解除します。<br><b>O</b> = 空き、<b>X</b> = 予約不可。</p>
-          
+
           <!-- <button class="secondary-button" id="logoutButton" type="button">Đăng xuất</button> -->
         </div>
         <div class="calendar-navigation">
@@ -154,6 +154,9 @@
               </button>
             </div>
           </div>
+          <p class="table-notice">
+            ※ 予約データは予約日から1か月経過後に自動削除されます。
+          </p>
         </div>
 
         <div class="booking-history admin-schedule-history">
@@ -201,6 +204,9 @@
               </button>
             </div>
           </div>
+          <p class="table-notice">
+            ※ 管理者のスケジュール設定データは対象日から1か月経過後に自動削除されます。
+          </p>
         </div>
 
         <div id="bookingDetailModal" class="detail-modal-backdrop" hidden>
