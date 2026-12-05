@@ -24,6 +24,14 @@ body {
   font-family: 'DM Sans', sans-serif;
 }
 
+@media (max-width: 768px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
 button,
 input {
   font: inherit;
@@ -289,13 +297,13 @@ input::placeholder {
 }
 
 .calendar-scroll {
+  max-height: 360px;
   overflow: auto;
   border: 1px solid var(--line);
   border-radius: 12px;
 }
 
 .calendar-grid {
-  max-height: 400px;
   min-width: 320px;
   display: grid;
   grid-template-columns: auto repeat(7, minmax(40px, auto));
@@ -520,9 +528,9 @@ th {
     width: 100%;
   }
 
-  .admin-topline {
+  /* .admin-topline {
     flex-direction: column;
-  }
+  } */
 
   .admin-card {
     padding: 22px 16px;
