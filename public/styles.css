@@ -24,14 +24,6 @@ body {
   font-family: 'DM Sans', sans-serif;
 }
 
-@media (max-width: 768px) {
-  input,
-  textarea,
-  select {
-    font-size: 16px;
-  }
-}
-
 button,
 input {
   font: inherit;
@@ -935,3 +927,10 @@ td:last-child {
 .week-availability-message[hidden] {
   display: none;
 }
+
+
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
