@@ -8,6 +8,42 @@ const state = {
   maxWeekStart: null
 };
 
+function showSuccessPopup(message, title = "Thành công!") {
+  const oldPopup = document.querySelector(".success-popup-overlay");
+
+  if (oldPopup) {
+    oldPopup.remove();
+  }
+
+  const overlay = document.createElement("div");
+  overlay.className = "success-popup-overlay";
+
+  overlay.innerHTML = `
+    <div class="success-popup" role="dialog" aria-modal="true">
+      <div class="success-popup-icon">✓</div>
+      <h3>${title}</h3>
+      <p></p>
+      <button type="button">Đóng</button>
+    </div>
+  `;
+
+  overlay.querySelector("p").textContent = message;
+
+  document.body.appendChild(overlay);
+
+  const closeButton = overlay.querySelector("button");
+
+  closeButton.addEventListener("click", () => {
+    overlay.remove();
+  });
+
+  overlay.addEventListener("click", (event) => {
+    if (event.target === overlay) {
+      overlay.remove();
+    }
+  });
+}
+
 function localDateString(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
@@ -173,7 +209,16 @@ $("bookingForm").addEventListener("submit", async e => {
         company: $("company").value, date: state.selected.date, time: state.selected.time
       })
     });
-    $("formMessage").textContent = `${result.message} ${formatDate(result.booking.date, { weekday: "long", day: "2-digit", month: "long", year: "numeric" })} · ${result.booking.time}`;
+    // $("formMessage").textContent = `${result.message} ${formatDate(result.booking.date, { weekday: "long", day: "2-digit", month: "long", year: "numeric" })} · ${result.booking.time}`;
+
+    showSuccessPopup(
+      `Lịch hẹn của bạn đã được xác nhận vào ${formatDate(
+        result.booking.date,
+        { weekday: "long", day: "2-digit", month: "long", year: "numeric" }
+      )} lúc ${result.booking.time}.`,
+      "Đặt lịch thành công!"
+    );
+
     $("bookingForm").reset();
     state.selected = null;
     $("selectedDateText").textContent = "Chọn ngày và giờ";

@@ -103,6 +103,22 @@
       "phone": "09012345678",
       "company": "tt",
       "createdAt": "2026-12-05T10:54:09.631Z"
+    },
+    {
+      "customerId": "bcb20ca48b7f0439",
+      "fullName": "Thảo Nguyễn",
+      "email": "thaophuongn29@gmail.com",
+      "phone": "09012345678",
+      "company": "tt",
+      "createdAt": "2026-12-05T14:08:27.496Z"
+    },
+    {
+      "customerId": "440b848f690db9e2",
+      "fullName": "Thảo Nguyễn",
+      "email": "thaophuongn29@gmail.com",
+      "phone": "09012345678",
+      "company": "tt",
+      "createdAt": "2026-12-05T14:22:43.341Z"
     }
   ],
   "bookings": [
@@ -209,6 +225,22 @@
       "time": "11:30",
       "status": "ACTIVE",
       "createdAt": "2026-12-05T10:54:09.631Z"
+    },
+    {
+      "bookingId": "129172fedf994a84",
+      "customerId": "bcb20ca48b7f0439",
+      "date": "2026-12-09",
+      "time": "09:30",
+      "status": "ACTIVE",
+      "createdAt": "2026-12-05T14:08:27.496Z"
+    },
+    {
+      "bookingId": "a5327e9596f19d8e",
+      "customerId": "440b848f690db9e2",
+      "date": "2026-12-11",
+      "time": "11:30",
+      "status": "ACTIVE",
+      "createdAt": "2026-12-05T14:22:43.341Z"
     }
   ],
   "schedules": [
@@ -341,14 +373,6 @@
       "createdAt": "2026-12-05T10:54:38.057Z"
     },
     {
-      "scheduleId": "9470ea0f3c10c3c8",
-      "date": "2026-12-08",
-      "time": "10:30",
-      "source": "ADMIN",
-      "bookingId": null,
-      "createdAt": "2026-12-05T10:54:39.829Z"
-    },
-    {
       "scheduleId": "bcc5523e0ab931cd",
       "date": "2026-12-11",
       "time": "12:30",
@@ -459,6 +483,22 @@
       "source": "ADMIN",
       "bookingId": null,
       "createdAt": "2026-12-05T10:55:31.921Z"
+    },
+    {
+      "scheduleId": "42ff88520c33aace",
+      "date": "2026-12-09",
+      "time": "09:30",
+      "source": "USER",
+      "bookingId": "129172fedf994a84",
+      "createdAt": "2026-12-05T14:08:27.496Z"
+    },
+    {
+      "scheduleId": "df16288d10779b0e",
+      "date": "2026-12-11",
+      "time": "11:30",
+      "source": "USER",
+      "bookingId": "a5327e9596f19d8e",
+      "createdAt": "2026-12-05T14:22:43.341Z"
     }
   ]
 }

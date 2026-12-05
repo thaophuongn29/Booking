@@ -835,3 +835,78 @@ td:last-child {
 .delete-booking-button:active {
   transform: scale(0.92);
 }
+
+/* Success popup */
+.success-popup-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: rgba(47, 31, 39, 0.4);
+  backdrop-filter: blur(3px);
+}
+
+.success-popup {
+  width: min(100%, 360px);
+  padding: 30px 24px;
+  border-radius: 18px;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.15);
+  animation: popupShow 0.25s ease;
+}
+
+.success-popup-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  background: #fce8ef;
+  color: #d45b7b;
+  font-size: 30px;
+}
+
+.success-popup h3 {
+  margin: 0 0 10px;
+  color: #4b303a;
+  font-size: 20px;
+}
+
+.success-popup p {
+  margin: 0 0 22px;
+  color: #777;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.success-popup button {
+  min-width: 110px;
+  padding: 10px 24px;
+  border: none;
+  border-radius: 8px;
+  background: #d45b7b;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.success-popup button:hover {
+  background: #bd4969;
+}
+
+@keyframes popupShow {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

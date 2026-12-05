@@ -13,6 +13,7 @@ const state = {
   allAdminSchedules: [],
   schedulePage: 1
 };
+
 function localDateString(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
@@ -738,7 +739,12 @@ async function deleteAdminSchedule(schedule) {
       })
     });
 
-    message(result.message);
+    //message(result.message);
+
+    showSuccessPopup(
+      `Đã mở khóa khung giờ ${schedule.date} lúc ${schedule.time}. Khách hàng hiện có thể đặt lịch.`,
+      "Xóa lịch Admin thành công!"
+    );
 
     await loadAdminSchedules();
     await loadWeek();
@@ -766,7 +772,12 @@ async function deleteBooking(booking) {
       })
     });
 
-    message(result.message);
+    //message(result.message);
+
+    showSuccessPopup(
+      `Lịch đặt của khách hàng ${booking.fullName} đã được xóa thành công.`,
+      "Xóa lịch đặt thành công!"
+    );
 
     await loadBookings();
     await loadWeek();
@@ -774,6 +785,42 @@ async function deleteBooking(booking) {
   } catch (error) {
     message(error.message, true);
   }
+}
+
+function showSuccessPopup(message, title = "Thành công!") {
+  const oldPopup = document.querySelector(".success-popup-overlay");
+
+  if (oldPopup) {
+    oldPopup.remove();
+  }
+
+  const overlay = document.createElement("div");
+  overlay.className = "success-popup-overlay";
+
+  overlay.innerHTML = `
+    <div class="success-popup" role="dialog" aria-modal="true">
+      <div class="success-popup-icon">✓</div>
+      <h3>${title}</h3>
+      <p></p>
+      <button type="button">Đóng</button>
+    </div>
+  `;
+
+  overlay.querySelector("p").textContent = message;
+
+  document.body.appendChild(overlay);
+
+  const closeButton = overlay.querySelector("button");
+
+  closeButton.addEventListener("click", () => {
+    overlay.remove();
+  });
+
+  overlay.addEventListener("click", (event) => {
+    if (event.target === overlay) {
+      overlay.remove();
+    }
+  });
 }
 
 function updateLoadMoreButton() {
