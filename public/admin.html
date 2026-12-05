@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin - Quản lý lịch</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+
+<body>
+  <main class="page-shell admin-shell">
+    <section class="booking-card admin-card">
+      <div class="admin-topline">
+        <div>
+          <!-- <div class="eyebrow">ADMIN PANEL</div> -->
+          <a class="text-link" href="/">← Trang đặt lịch</a>
+          <h1>Quản lý lịch hẹn</h1>
+        </div>
+        <!-- <a class="text-link" href="/">← Trang đặt lịch</a> -->
+        <button class="secondary-button" id="logoutButton" type="button">Đăng xuất</button>
+      </div>
+
+      <section id="loginPanel" class="login-panel">
+        <h2>Đăng nhập Admin</h2>
+        <form id="loginForm">
+          <label>Tên đăng nhập<input id="username" value="admin" autocomplete="username"></label>
+          <label>Mật khẩu<input id="password" type="password" value="1234" autocomplete="current-password"></label>
+          <button class="primary-button" type="submit">Đăng nhập</button>
+          <p class="form-message" id="loginMessage"></p>
+        </form>
+      </section>
+
+      <section id="adminPanel" hidden>
+        <div class="admin-toolbar">
+          <p>Chọn slot để khóa hoặc mở khóa. <b>O</b> = trống, <b>X</b> = không thể đặt.</p>
+          <!-- <button class="secondary-button" id="logoutButton" type="button">Đăng xuất</button> -->
+        </div>
+        <div class="calendar-navigation">
+          <button type="button" class="secondary-button" id="prevWeek">← Tuần trước</button>
+          <strong id="weekLabel"></strong>
+          <button type="button" class="secondary-button" id="nextWeek">Tuần sau →</button>
+        </div>
+        <div class="calendar-legend"><span><b class="legend-dot available"></b> O Có thể đặt</span><span><b
+              class="legend-dot unavailable"></b> X Đã đặt / Admin khóa</span></div>
+        <div class="calendar-scroll">
+          <div id="calendarGrid" class="calendar-grid admin-calendar"></div>
+        </div>
+        <p class="form-message" id="adminMessage" role="status"></p>
+
+        <!-- <h2>Lịch sử đặt chỗ</h2>
+        <p class="history-note">
+          Nếu Admin mở khóa slot khách đã đặt, lịch của khách sẽ chuyển thành CANCELLED.
+          Thông tin khách vẫn được lưu.
+        </p> -->
+
+        <!-- <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Trạng thái</th>
+                <th>Ngày giờ</th>
+                <th>Họ tên</th>
+                <th>Email</th>
+                <th>Công ty</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="bookingRows">
+              <tr>
+                <td colspan="6">Chưa có dữ liệu.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div> -->
+
+        <!-- <button type="button" id="loadMoreBookings" class="load-more-button" hidden>
+          Xem thêm
+        </button>
+        </div> -->
+
+        <!-- <div class="booking-history admin-schedule-history">
+          <h2>Admin set lịch</h2>
+          <p class="history-note">
+            Danh sách các khung giờ do Admin chủ động khóa.
+            Xóa một dòng sẽ mở lại slot tương ứng để khách có thể đặt lịch.
+          </p>
+
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ngày</th>
+                  <th>Giờ</th>
+                  <th>Nguồn</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="adminScheduleRows">
+                <tr>
+                  <td colspan="4">Chưa có dữ liệu.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <button type="button" id="loadMoreAdminSchedules" class="load-more-button" hidden>
+            Xem thêm
+          </button>
+        </div> -->
+
+        <div class="booking-history">
+          <h2>Lịch sử đặt chỗ</h2>
+          <p class="history-note">
+            Nhấn vào một dòng để xem thông tin chi tiết của khách hàng.
+          </p>
+
+          <div class="table-scroll">
+            <table class="admin-data-table booking-table">
+              <colgroup>
+                <col class="col-number">
+                <col>
+                <col>
+                <col>
+                <col class="col-action">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>STT</th>
+                  <th>Trạng thái</th>
+                  <th>Ngày giờ</th>
+                  <th>Họ tên</th>
+                  <th>Xoá</th>
+                </tr>
+              </thead>
+              <tbody id="bookingRows">
+                <tr>
+                  <td colspan="5">Chưa có dữ liệu.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-pagination" id="bookingPagination">
+            <span id="bookingPageInfo">0/0</span>
+            <div class="pagination-buttons">
+              <button type="button" id="bookingPrevPage" class="secondary-button">
+                ←
+              </button>
+              <button type="button" id="bookingNextPage" class="secondary-button">
+                →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="booking-history admin-schedule-history">
+          <section id="adminPanel" hidden></section>
+          <h2>Admin set lịch</h2>
+          <p class="history-note">
+            Danh sách các khung giờ do Admin chủ động khóa.
+            Xóa một dòng sẽ mở lại slot tương ứng để khách có thể đặt lịch.
+          </p>
+
+          <div class="table-scroll">
+            <table class="admin-data-table schedule-table">
+              <colgroup>
+                <col class="col-number">
+                <col>
+                <col>
+                <col>
+                <col class="col-action">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>STT</th>
+                  <th>Ngày</th>
+                  <th>Giờ</th>
+                  <th>Nguồn</th>
+                  <th>Xoá</th>
+                </tr>
+              </thead>
+              <tbody id="adminScheduleRows">
+                <tr>
+                  <td colspan="5">Chưa có dữ liệu.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-pagination" id="schedulePagination">
+            <span id="schedulePageInfo">0/0</span>
+            <div class="pagination-buttons">
+              <button type="button" id="schedulePrevPage" class="secondary-button">
+                ←
+              </button>
+              <button type="button" id="scheduleNextPage" class="secondary-button">
+                →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="bookingDetailModal" class="detail-modal-backdrop" hidden>
+          <div class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="bookingDetailTitle">
+            <div class="detail-modal-header">
+              <h2 id="bookingDetailTitle">Chi tiết lịch đặt chỗ</h2>
+              <button type="button" id="closeBookingDetail" class="icon-button" aria-label="Đóng">
+                ×
+              </button>
+            </div>
+
+            <div class="detail-modal-body">
+              <div class="detail-item">
+                <span>Họ và tên</span>
+                <strong id="detailFullName">-</strong>
+              </div>
+
+              <div class="detail-item">
+                <span>Số điện thoại</span>
+                <strong id="detailPhone">-</strong>
+              </div>
+
+              <div class="detail-item">
+                <span>Email</span>
+                <strong id="detailEmail">-</strong>
+              </div>
+
+              <div class="detail-item">
+                <span>Tên công ty</span>
+                <strong id="detailCompany">-</strong>
+              </div>
+
+              <div class="detail-item">
+                <span>Ngày giờ đặt lịch</span>
+                <strong id="detailDateTime">-</strong>
+              </div>
+
+              <div class="detail-item">
+                <span>Trạng thái</span>
+                <strong id="detailStatus">-</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </section>
+  </main>
+  <script src="/admin.js"></script>
+</body>
+
+</html>

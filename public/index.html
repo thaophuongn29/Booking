@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đặt lịch hẹn</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+
+<body>
+  <main class="page-shell">
+    <section class="booking-card">
+      <div class="eyebrow">APPOINTMENT BOOKING</div>
+      <h1>Đặt lịch hẹn</h1>
+      <p class="intro">Vui lòng điền thông tin và chọn thời gian phù hợp với bạn.</p>
+
+      <form id="bookingForm" novalidate>
+        <div class="form-grid">
+          <label>Họ và tên <span class="required">*</span>
+            <input id="fullName" name="fullName" type="text" placeholder="Nhập họ và tên">
+            <small class="field-error" id="fullNameError"></small>
+          </label>
+          <label>Email <span class="required">*</span>
+            <input id="email" name="email" type="email" placeholder="example@email.com">
+            <small class="field-error" id="emailError"></small>
+          </label>
+          <label>Số điện thoại (Nhật Bản) <span class="required">*</span>
+            <input id="phone" name="phone" type="tel" placeholder="090-1234-5678">
+            <small class="field-error" id="phoneError"></small>
+          </label>
+          <label>Tên công ty <span class="required">*</span>
+            <input id="company" name="company" type="text" placeholder="Nhập tên công ty">
+            <small class="field-error" id="companyError"></small>
+          </label>
+        </div>
+
+        <div class="datetime-field">
+          <label>Ngày giờ đặt lịch <span class="required">*</span></label>
+          <button type="button" class="date-select" id="openCalendar">
+            <span id="selectedDateText">Chọn ngày và giờ</span>
+            <span aria-hidden="true">▦</span>
+          </button>
+          <small class="field-error" id="datetimeError"></small>
+        </div>
+
+        <button class="primary-button submit-button" type="submit">Submit</button>
+        <p class="form-message" id="formMessage" role="status"></p>
+      </form>
+      <p class="footnote">Các mục có dấu <span class="required">*</span> là bắt buộc.</p>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="calendarModal" hidden>
+    <section class="calendar-modal" role="dialog" aria-modal="true" aria-labelledby="calendarTitle">
+      <div class="modal-heading">
+        <div>
+          <div class="eyebrow">SELECT A TIME</div>
+          <h2 id="calendarTitle">Chọn ngày và giờ</h2>
+        </div>
+        <button class="icon-button" id="closeCalendar" type="button" aria-label="Đóng">×</button>
+      </div>
+      <div class="calendar-navigation">
+        <button type="button" class="secondary-button" id="prevWeek">← Tuần trước</button>
+        <strong id="weekLabel"></strong>
+        <button type="button" class="secondary-button" id="nextWeek">Tuần sau →</button>
+      </div>
+      <div class="calendar-legend"><span><b class="legend-dot available"></b> O Có thể đặt</span><span><b
+            class="legend-dot unavailable"></b> X Không thể đặt</span></div>
+      <div class="calendar-scroll">
+        <div id="calendarGrid" class="calendar-grid"></div>
+      </div>
+      <div class="modal-footer">
+        <span id="chosenSlotLabel">Chưa chọn thời gian</span>
+        <button type="button" class="primary-button" id="confirmSlot" disabled>Xác nhận</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+
+</html>

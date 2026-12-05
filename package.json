@@ -1,0 +1,9 @@
+{
+  "name": "booking-site-local",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local booking website prototype",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
