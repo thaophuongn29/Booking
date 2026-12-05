@@ -295,9 +295,10 @@ input::placeholder {
 }
 
 .calendar-grid {
+  max-height: 400px;
   min-width: 320px;
   display: grid;
-  grid-template-columns: auto repeat(7, minmax(40px, 1fr));
+  grid-template-columns: auto repeat(7, minmax(40px, auto));
 }
 
 .calendar-cell {

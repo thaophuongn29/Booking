@@ -1,5 +1,21 @@
 {
-  "customers": [],
-  "bookings": [],
+  "customers": [
+    {
+      "customerId": "ff1c1de6269c6c5a",
+      "fullName": "tt",
+      "company": "tt",
+      "createdAt": "2026-12-05T15:41:15.830Z"
+    }
+  ],
+  "bookings": [
+    {
+      "bookingId": "c2b4126c59b99419",
+      "customerId": "ff1c1de6269c6c5a",
+      "date": "2026-12-10",
+      "time": "11:00",
+      "status": "CANCELLED",
+      "createdAt": "2026-12-05T15:41:15.830Z"
+    }
+  ],
   "schedules": []
 }
